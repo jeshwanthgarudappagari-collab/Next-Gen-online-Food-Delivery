@@ -1,0 +1,25 @@
+[Unit]
+Description=CloudBite Flask API (Gunicorn + gthread for SSE)
+After=network.target
+
+[Service]
+User=cloudbite
+Group=cloudbite
+WorkingDirectory=/opt/cloudbite/backend
+EnvironmentFile=/opt/cloudbite/backend/.env
+ExecStart=/opt/cloudbite/backend/.venv/bin/gunicorn \
+    --workers 2 \
+    --worker-class gthread \
+    --threads 8 \
+    --timeout 120 \
+    --bind 127.0.0.1:5000 \
+    --access-logfile - \
+    --error-logfile - \
+    "app:create_app('production')"
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
